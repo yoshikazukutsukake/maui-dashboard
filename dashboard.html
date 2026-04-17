@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>株式会社マウイ 経営ダッシュボード</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;background:#f0f4f8;color:#1a202c;min-height:100vh}
+
+    /* Header */
+    .hdr{background:linear-gradient(135deg,#0f2744 0%,#1e3a5f 100%);color:#fff;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+    .hdr-title{font-size:1.35rem;font-weight:700;letter-spacing:.02em}
+    .hdr-sub{font-size:.82rem;opacity:.7;margin-top:3px}
+    .hdr-sheet{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:20px;font-size:.78rem}
+    .hdr-date{font-size:.72rem;opacity:.6;margin-top:5px;text-align:right}
+
+    /* Layout */
+    .wrap{max-width:1400px;margin:0 auto;padding:20px 16px}
+
+    /* KPI Cards */
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+    .kpi{background:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 1px 4px rgba(0,0,0,.08);border-left:4px solid #3b82f6}
+    .kpi.danger{border-left-color:#ef4444}
+    .kpi.success{border-left-color:#22c55e}
+    .kpi.warn{border-left-color:#f97316}
+    .kpi-lbl{font-size:.72rem;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+    .kpi-month{font-size:.68rem;color:#94a3b8;margin-top:1px}
+    .kpi-val{font-size:1.55rem;font-weight:700;margin-top:8px;line-height:1.2}
+    .kpi-val.red{color:#ef4444}
+    .kpi-val.green{color:#22c55e}
+    .kpi-val.navy{color:#1e3a5f}
+    .kpi-chg{font-size:.75rem;margin-top:4px}
+    .kpi-chg.up{color:#22c55e}
+    .kpi-chg.down{color:#ef4444}
+    .kpi-chg.neutral{color:#64748b}
+
+    /* Notice */
+    .notice{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:9px 14px;font-size:.76rem;color:#92400e;margin-bottom:14px}
+
+    /* Charts */
+    .charts-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:16px}
+    .card{background:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+    .card-title{font-size:.9rem;font-weight:700;color:#1e3a5f;margin-bottom:2px}
+    .card-sub{font-size:.72rem;color:#94a3b8;margin-bottom:14px}
+    .chart-wrap{position:relative;height:255px}
+
+    /* AI Section */
+    .ai-card{background:#fff;border-radius:12px;padding:22px 24px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:16px}
+    .ai-hdr{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+    .ai-badge{background:linear-gradient(135deg,#0f2744,#1e3a5f);color:#fff;padding:4px 12px;border-radius:20px;font-size:.72rem;font-weight:700}
+    .ai-title{font-size:.98rem;font-weight:700;color:#1e3a5f}
+    .ai-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .ai-blk{border-radius:8px;padding:14px 16px}
+    .ai-blk.suc{background:#f0fdf4;border:1px solid #bbf7d0}
+    .ai-blk.err{background:#fef2f2;border:1px solid #fecaca}
+    .ai-blk.inf{background:#eff6ff;border:1px solid #bfdbfe}
+    .ai-blk-t{font-size:.8rem;font-weight:700;margin-bottom:9px;display:flex;align-items:center;gap:5px}
+    .ai-blk-t.suc{color:#15803d}
+    .ai-blk-t.err{color:#b91c1c}
+    .ai-blk-t.inf{color:#1d4ed8}
+    .ai-blk ul{list-style:none}
+    .ai-blk li{font-size:.79rem;line-height:1.65;padding:3px 0;border-bottom:1px dashed rgba(0,0,0,.08);color:#334155}
+    .ai-blk li:last-child{border-bottom:none}
+    .ai-blk li::before{content:"・";opacity:.45}
+
+    /* Responsive */
+    @media(max-width:900px){
+      .charts-grid{grid-template-columns:1fr}
+      .kpi-grid{grid-template-columns:repeat(2,1fr)}
+      .ai-grid{grid-template-columns:1fr}
+    }
+    @media(max-width:480px){
+      .kpi-grid{grid-template-columns:1fr}
+      .hdr-title{font-size:1.1rem}
+      .kpi-val{font-size:1.25rem}
+    }
+  </style>
+</head>
+<body>
+
+<header class="hdr">
+  <div>
+    <div class="hdr-title">株式会社マウイ 経営ダッシュボード</div>
+    <div class="hdr-sub">みやうち塾 財務管理システム</div>
+  </div>
+  <div>
+    <div class="hdr-sheet">📊 シート: NEW4/13</div>
+    <div class="hdr-date">生成日時: 2026年04月17日 17:44</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi danger">
+      <div class="kpi-lbl">月末残高</div>
+      <div class="kpi-month">2026年4月（実績）</div>
+      <div class="kpi-val red">▲15万円</div>
+      <div class="kpi-chg down">⚠ 資金ショート警戒</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">売上</div>
+      <div class="kpi-month">2026年4月（実績）</div>
+      <div class="kpi-val navy">1,073万円</div>
+      <div class="kpi-chg up">前月比 +16.1%</div>
+    </div>
+    <div class="kpi danger">
+      <div class="kpi-lbl">営業損益</div>
+      <div class="kpi-month">2026年4月（実績）</div>
+      <div class="kpi-val red">▲115万円</div>
+      <div class="kpi-chg up">前月比 改善 188万円</div>
+    </div>
+    <div class="kpi warn">
+      <div class="kpi-lbl">入塾数</div>
+      <div class="kpi-month">2026年4月（実績）</div>
+      <div class="kpi-val navy">40名</div>
+      <div class="kpi-chg down">前月比 ▼15名（3月: 55名）</div>
+    </div>
+  </div>
+
+  <div class="notice">⚠ 実績: 2026年1〜4月（実線）　予測: 2026年5月以降（点線・薄色）　データソース: スプレッドシート「NEW4/13」</div>
+
+  <!-- Charts -->
+  <div class="charts-grid">
+    <div class="card">
+      <div class="card-title">💰 キャッシュフロー残高推移</div>
+      <div class="card-sub">月末残高（赤破線: ゼロライン）</div>
+      <div class="chart-wrap"><canvas id="cfChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📈 売上・経費・営業損益</div>
+      <div class="card-sub">棒グラフ: 売上/経費　折れ線: 営業損益</div>
+      <div class="chart-wrap"><canvas id="plChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">👥 入塾数・問い合わせ数</div>
+      <div class="card-sub">問い合わせ実績（今年/前年）・入塾数推移</div>
+      <div class="chart-wrap"><canvas id="enrollChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 人件費率推移</div>
+      <div class="card-sub">人件費 ÷ 売上（%）　赤破線: 警戒ライン 60%</div>
+      <div class="chart-wrap"><canvas id="prChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- AI Comment -->
+  <div class="ai-card">
+    <div class="ai-hdr">
+      <div class="ai-badge">🤖 AI COO</div>
+      <div class="ai-title">経営コンサルコメント — 2026年4月実績ベース分析</div>
+    </div>
+    <div class="ai-grid">
+      <div class="ai-blk suc">
+        <div class="ai-blk-t suc">✅ 今月の成果</div>
+        <ul>
+          <li>4月売上 1073万円（前月比 +16.1%）と大幅改善</li>
+          <li>問い合わせ数 83件 は前年同月 55件 比 +51%と好調</li>
+          <li>営業損益 ▲115万円は前月（▲303万円）から 188万円改善</li>
+        </ul>
+      </div>
+      <div class="ai-blk err">
+        <div class="ai-blk-t err">⚠ 課題・リスク</div>
+        <ul>
+          <li>月末残高がマイナス 14.8万円に転落 → 資金繰り最優先で管理</li>
+          <li>人件費率 54.8%（4月）は高水準 → 売上拡大で率を引き下げる構造改善が急務</li>
+          <li>4月入塾数 40名 は3月 55名 より減少 → 商談〜入塾転換率の向上を検討</li>
+          <li>問い合わせ数が3月 110件→4月 83件 と減少傾向 → 集客施策の継続強化が必要</li>
+        </ul>
+      </div>
+      <div class="ai-blk inf">
+        <div class="ai-blk-t inf">💡 提言・アクション</div>
+        <ul>
+          <li>予測モデルでは 2026/5月 が初月次黒字見込み。5月の達成度を最重要KPIとして週次確認を推奨</li>
+          <li>問い合わせ前年比150%目標に対し4月は151%達成。入塾転換率（現在約48%）を55%超に引き上げることで月次黒字が安定</li>
+          <li>固定費（家賃387万円+人件費839万円/月）を踏まえ、MRR 1,500万円超を黒字化の安全ラインとして設定することを推奨</li>
+          <li>FC・加盟金など一時収入に依存しない収益構造の確立が中長期的な安定経営の鍵</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+const ACTUAL = 4;
+const labels = ["1\u6708", "2\u6708", "3\u6708", "4\u6708", "5\u6708", "6\u6708", "7\u6708", "8\u6708", "9\u6708", "10\u6708", "11\u6708", "12\u6708", "'27/1\u6708", "'27/2\u6708", "'27/3\u6708", "'27/4\u6708", "'27/5\u6708", "'27/6\u6708", "'27/7\u6708", "'27/8\u6708"];
+const revenue = [9955628.0, 9339325.0, 9235356.0, 10726444.0, 13601715.0, 11617181.0, 15248177.0, 10459814.0, 10863217.0, 11258553.0, 11645982.0, 12625662.0, 12397749.0, 12762394.0, 13119746.0, 13469951.0, 13813152.0, 14149489.0, 14479099.0, 14802117.0];
+const expenses = [11800000.0, 11470592.0, 12260651.0, 11873808.0, 12009916.0, 13119303.0, 15056501.0, 12421156.0, 13382517.0, 12740652.0, 12895623.0, 13847495.0, 13196330.0, 13342188.0, 14285129.0, 13625211.0, 13762491.0, 13897026.0, 14028870.0, 14158077.0];
+const profit = [-1844372.0, -2131267.0, -3025295.0, -1147364.0, 1591799.0, -1502122.0, 191676.0, -1961342.0, -2519300.0, -1482099.0, -1249641.0, -1221833.0, -798581.0, -579794.0, -1165383.0, -155260.0, 50661.0, 252463.0, 450229.0, 644040.0];
+const ending = [6155628.0, 4024361.0, 999066.0, -148298.0, 1443500.0, -58622.0, 133054.0, -1828288.0, -4347588.0, -5829687.0, -7079328.0, -8301161.0, -9099742.0, -9679536.0, -10844919.0, -11000179.0, -10949518.0, -10697055.0, -10246826.0, -9602786.0];
+const pr = [60.3, 57.5, 64.5, 54.8, 44.2, 54.4, 42.5, 63.6, 62.7, 61.9, 61.2, 57.6, 59.9, 59.3, 58.8, 58.3, 57.9, 57.4, 57.0, 56.7];
+const currInq = [null, 99, 110, 83, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null];
+const prevInq = [null, 66, 73, 55, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null];
+const enr = [null, 50, 55, 40, 25, 47, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, null];
+
+Chart.defaults.font.family = "'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif";
+Chart.defaults.font.size = 11;
+
+function split(arr) {
+  const actual   = arr.map((v,i) => i < ACTUAL ? v : null);
+  const forecast = arr.map((v,i) => i < ACTUAL-1 ? null : v);
+  return {actual, forecast};
+}
+
+const baseOpts = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { position:'bottom', labels:{ boxWidth:12, padding:8 } } },
+  scales: {
+    x: { ticks:{ maxRotation:45, font:{size:10} }, grid:{ display:false } },
+    y: { grid:{ color:'rgba(0,0,0,.06)' } }
+  }
+};
+
+// ── Chart 1: キャッシュフロー ──────────────────────
+(function(){
+  const {actual, forecast} = split(ending);
+  const ctx = document.getElementById('cfChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label:'月末残高（実績）', data:actual,   borderColor:'#1e3a5f', backgroundColor:'rgba(30,58,95,.08)', borderWidth:2.5, fill:true,  tension:.3, pointRadius:4, spanGaps:false },
+        { label:'月末残高（予測）', data:forecast, borderColor:'#93c5fd', backgroundColor:'transparent',       borderWidth:2,   fill:false, tension:.3, pointRadius:3, borderDash:[6,4], spanGaps:false },
+        { label:'ゼロライン',       data:labels.map(()=>0), borderColor:'rgba(239,68,68,.6)', borderWidth:1.5, borderDash:[4,4], pointRadius:0, fill:false },
+      ]
+    },
+    options: {
+      ...baseOpts,
+      plugins: { ...baseOpts.plugins, tooltip:{ callbacks:{ label: c => ' '+(c.raw/10000).toFixed(0)+'万円' } } },
+      scales: { ...baseOpts.scales, y:{ ...baseOpts.scales.y, ticks:{ callback: v=>(v/10000).toFixed(0)+'万' } } }
+    }
+  });
+})();
+
+// ── Chart 2: PL ──────────────────────────────────
+(function(){
+  const {actual:pActual, forecast:pForecast} = split(profit);
+  const revC = revenue.map((_,i)  => i<ACTUAL ? 'rgba(59,130,246,.75)' : 'rgba(59,130,246,.28)');
+  const expC = expenses.map((_,i) => i<ACTUAL ? 'rgba(239,68,68,.70)' : 'rgba(239,68,68,.28)');
+  const ctx = document.getElementById('plChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { type:'bar',  label:'売上',           data:revenue,  backgroundColor:revC,   order:4 },
+        { type:'bar',  label:'経費',           data:expenses, backgroundColor:expC,   order:3 },
+        { type:'line', label:'営業損益（実績）', data:pActual,  borderColor:'#0f2744',  borderWidth:2.5, pointRadius:4, backgroundColor:'transparent', tension:.3, spanGaps:false, order:1 },
+        { type:'line', label:'営業損益（予測）', data:pForecast,borderColor:'#94a3b8',  borderWidth:2,   pointRadius:3, backgroundColor:'transparent', tension:.3, spanGaps:false, order:0, borderDash:[6,4] },
+      ]
+    },
+    options: {
+      ...baseOpts,
+      plugins: { ...baseOpts.plugins, tooltip:{ callbacks:{ label: c => ' '+(c.raw/10000).toFixed(0)+'万円' } } },
+      scales: { ...baseOpts.scales, y:{ ...baseOpts.scales.y, ticks:{ callback: v=>(v/10000).toFixed(0)+'万' } } }
+    }
+  });
+})();
+
+// ── Chart 3: 入塾・問合せ ────────────────────────
+(function(){
+  const {actual:eA, forecast:eF} = split(enr);
+  const ctx = document.getElementById('enrollChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { type:'bar',  label:'入塾数（実績）',   data:eA,      backgroundColor:'rgba(34,197,94,.8)',  order:4 },
+        { type:'bar',  label:'入塾数（予測）',   data:eF,      backgroundColor:'rgba(34,197,94,.28)', order:3 },
+        { type:'line', label:'問合せ数（今年）', data:currInq, borderColor:'#f97316', borderWidth:2.5, pointRadius:6, backgroundColor:'transparent', spanGaps:false, order:1 },
+        { type:'line', label:'問合せ数（前年）', data:prevInq, borderColor:'#94a3b8', borderWidth:2,   pointRadius:5, backgroundColor:'transparent', spanGaps:false, order:2, borderDash:[5,3] },
+      ]
+    },
+    options: { ...baseOpts }
+  });
+})();
+
+// ── Chart 4: 人件費率 ────────────────────────────
+(function(){
+  const prColors = pr.map((v,i) => {
+    if(v===null) return 'transparent';
+    const a = i<ACTUAL ? .8 : .32;
+    if(v>65) return `rgba(239,68,68,${a})`;
+    if(v>60) return `rgba(249,115,22,${a})`;
+    return `rgba(34,197,94,${a})`;
+  });
+  const ctx = document.getElementById('prChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { type:'bar',  label:'人件費率',      data:pr,               backgroundColor:prColors, order:2 },
+        { type:'line', label:'警戒ライン60%', data:labels.map(()=>60), borderColor:'rgba(239,68,68,.65)', borderWidth:1.5, borderDash:[6,4], pointRadius:0, backgroundColor:'transparent', order:1 },
+      ]
+    },
+    options: {
+      ...baseOpts,
+      plugins: { ...baseOpts.plugins, tooltip:{ callbacks:{ label: c => ' '+(c.raw!==null?c.raw.toFixed(1)+'%':'N/A') } } },
+      scales: { ...baseOpts.scales, y:{ ...baseOpts.scales.y, min:40, max:80, ticks:{ callback: v=>v+'%' } } }
+    }
+  });
+})();
+</script>
+</body>
+</html>
